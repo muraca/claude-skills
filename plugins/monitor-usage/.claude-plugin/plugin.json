@@ -1,0 +1,8 @@
+{
+  "name": "monitor-usage",
+  "description": "Read session/weekly usage and reset time from Claude Usage menu bar app to continue, stop or wait on long jobs.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Matteo Muraca"
+  }
+}

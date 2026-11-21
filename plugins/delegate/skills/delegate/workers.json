@@ -1,0 +1,10 @@
+{
+  "cooldown_minutes": 60,
+  "discovery_cache_minutes": 15,
+  "profiles": {
+    "free": {
+      "description": "Mechanical, repetitive, and well-scoped tasks: running scripts and reporting, renaming symbols, adding docstrings/comments, formatting, generating simple unit tests, or boilerplate.",
+      "models": "auto-free"
+    }
+  }
+}

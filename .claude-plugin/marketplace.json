@@ -1,0 +1,17 @@
+{
+  "name": "muraca-skills",
+  "owner": { "name": "Matteo Muraca" },
+  "metadata": { "description": "Personal Claude Code skills" },
+  "plugins": [
+    {
+      "name": "delegate",
+      "source": "./plugins/delegate",
+      "description": "Delegate mechanical, repetitive sub-tasks to low-cost or free worker models via OpenCode."
+    },
+    {
+      "name": "monitor-usage",
+      "source": "./plugins/monitor-usage",
+      "description": "Read session/weekly usage and reset time from Claude Usage menu bar app to continue, stop or wait on long jobs."
+    }
+  ]
+}
