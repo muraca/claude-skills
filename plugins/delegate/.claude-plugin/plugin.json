@@ -1,7 +1,7 @@
 {
   "name": "delegate",
   "description": "Delegate mechanical, repetitive sub-tasks to low-cost or free worker models via OpenCode.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Matteo Muraca"
   }

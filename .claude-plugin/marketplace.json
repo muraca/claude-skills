@@ -1,7 +1,11 @@
 {
   "name": "muraca-skills",
-  "owner": { "name": "Matteo Muraca" },
-  "metadata": { "description": "Personal Claude Code skills" },
+  "owner": {
+    "name": "Matteo Muraca"
+  },
+  "metadata": {
+    "description": "Personal Claude Code skills"
+  },
   "plugins": [
     {
       "name": "delegate",
@@ -12,6 +16,11 @@
       "name": "monitor-usage",
       "source": "./plugins/monitor-usage",
       "description": "Read session/weekly usage and reset time from Claude Usage menu bar app to continue, stop or wait on long jobs."
+    },
+    {
+      "name": "deepseek",
+      "source": "./plugins/deepseek",
+      "description": "Paid DeepSeek models as file-editing workers via MCP, with Claude model+effort mapping."
     }
   ]
 }

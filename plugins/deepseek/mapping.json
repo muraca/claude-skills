@@ -1,0 +1,24 @@
+{
+  "models": { "flash": "deepseek-flash", "pro": "deepseek-v4-pro" },
+  "map": {
+    "haiku": {
+      "low": ["flash", "low"], "medium": ["flash", "low"],
+      "high": ["flash", "medium"], "xhigh": ["flash", "medium"], "max": ["flash", "medium"]
+    },
+    "sonnet": {
+      "low": ["flash", "high"], "medium": ["flash", "high"],
+      "high": ["flash", "max"], "xhigh": ["flash", "max"],
+      "max": ["pro", "low"]
+    },
+    "opus": {
+      "low": ["pro", "low"],
+      "medium": ["pro", "medium"], "high": ["pro", "medium"],
+      "xhigh": ["pro", "max"], "max": ["pro", "max"]
+    },
+    "fable": {
+      "low": ["pro", "max"], "medium": ["pro", "max"], "high": ["pro", "max"],
+      "xhigh": ["pro", "max"], "max": ["pro", "max"]
+    }
+  },
+  "default": ["pro", "medium"]
+}
