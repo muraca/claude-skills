@@ -5,16 +5,6 @@
     "free": {
       "description": "Mechanical, repetitive, and well-scoped tasks: running scripts and reporting, renaming symbols, adding docstrings/comments, formatting, generating simple unit tests, or boilerplate.",
       "models": "auto-free"
-    },
-    "deepseek-flash": {
-      "description": "Haiku alternative, paid, manual only. Same mechanical tasks as Haiku, but needs stricter instructions: numbered steps, exact paths, forbidden actions, exact output format, a self-check.",
-      "models": ["deepseek/deepseek-flash"],
-      "manual": true
-    },
-    "deepseek-pro": {
-      "description": "Sonnet alternative, paid, manual only. Well-scoped tasks needing more reasoning, but needs stricter instructions: numbered steps, exact paths, forbidden actions, exact output format, a self-check.",
-      "models": ["deepseek/deepseek-v4-pro"],
-      "manual": true
     }
   }
 }

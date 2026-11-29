@@ -241,7 +241,6 @@ def main() -> None:
     parser.add_argument("--prompt", default="", help="Self-contained task instructions for the worker")
     parser.add_argument("--file", action="append", default=[], help="Target file path to attach (repeatable)")
     parser.add_argument("--list-models", action="store_true", help="Print resolved models for the profile and exit")
-    parser.add_argument("--user-requested", action="store_true", help="Required for paid (manual) profiles, only when the user named the profile")
     args = parser.parse_args()
 
     if not CONFIG_PATH.exists():
@@ -261,12 +260,7 @@ def main() -> None:
     state = load_state()
     cooldowns = state.setdefault("cooldowns", {})
 
-    profile = profiles[args.profile]
-    if profile.get("manual") and not args.user_requested and not args.list_models:
-        log(f"Profile '{args.profile}' is paid and manual-only. Use it only when the user names it, then pass --user-requested.")
-        sys.exit(3)
-
-    raw_models = profile.get("models", [])
+    raw_models = profiles[args.profile].get("models", [])
     models = resolve_models(raw_models, state, cache_ttl_sec)
 
     if args.list_models:
