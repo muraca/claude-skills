@@ -40,11 +40,6 @@ def resolve(args, m):
     return alias, m["models"][alias], effort
 
 
-def git_status(cwd):
-    r = subprocess.run(["git", "status", "--short"], cwd=cwd, capture_output=True, text=True)
-    return r.stdout if r.returncode == 0 else None
-
-
 def deepseek_run(args):
     cwd = args.get("cwd")
     if not cwd or not os.path.isdir(cwd):
@@ -73,12 +68,10 @@ def deepseek_run(args):
     if args.get("allowed_tools"):
         cmd += ["--allowedTools", *args["allowed_tools"]]
 
-    before = git_status(cwd)
     try:
         r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         raise RuntimeError(f"timed out after {timeout}s (edits made so far are kept in {cwd})")
-    after = git_status(cwd)
 
     try:
         out = json.loads(r.stdout)
@@ -91,8 +84,10 @@ def deepseek_run(args):
                  f"(cost not computed: claude's cost field uses Anthropic prices)")
     if out.get("is_error"):
         lines.insert(0, "[worker reported error]")
-    if after is not None and after != before:
-        lines.append("git status after run:\n" + after)
+    denials = out.get("permission_denials")
+    if isinstance(denials, list) and denials:
+        lines.append("denied: " + ", ".join(
+            d.get("tool_name", str(d)) if isinstance(d, dict) else str(d) for d in denials))
     return "\n".join(lines)
 
 
@@ -103,7 +98,7 @@ def deepseek_models(_):
 
 TOOLS = {
     "deepseek_run": (deepseek_run, {
-        "description": "Run a paid DeepSeek worker (headless Claude Code on DeepSeek) that can read/edit files and use your MCP servers and skills. Blocks until done. Give a self-contained prompt; review its changes afterwards.",
+        "description": "Run a paid DeepSeek worker (headless Claude Code on DeepSeek) that can read/edit files and use your MCP servers and skills. Blocks until done. Give a self-contained prompt; verify with the project's tests/gate or spot checks.",
         "inputSchema": {"type": "object", "required": ["prompt", "cwd"], "properties": {
             "prompt": {"type": "string", "description": "Complete self-contained instructions"},
             "cwd": {"type": "string", "description": "Absolute working directory"},
@@ -126,7 +121,7 @@ def handle(msg):
         return None  # notification
     if method == "initialize":
         res = {"protocolVersion": msg["params"].get("protocolVersion", "2025-03-26"),
-               "capabilities": {"tools": {}}, "serverInfo": {"name": "deepseek", "version": "0.1.0"}}
+               "capabilities": {"tools": {}}, "serverInfo": {"name": "deepseek", "version": "0.2.0"}}
     elif method == "tools/list":
         res = {"tools": [{"name": n, **spec} for n, (_, spec) in TOOLS.items()]}
     elif method == "tools/call":
