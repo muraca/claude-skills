@@ -67,6 +67,10 @@ def deepseek_run(args):
         cmd += ["--mcp-config", *args["mcp_config"]]
     if args.get("allowed_tools"):
         cmd += ["--allowedTools", *args["allowed_tools"]]
+    for d in args.get("add_dirs") or []:
+        if not os.path.isdir(d):
+            raise ValueError(f"add_dirs entry is not an existing directory: {d}")
+        cmd += ["--add-dir", d]
 
     try:
         r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
@@ -112,6 +116,7 @@ TOOLS = {
             "model": {"type": "string", "enum": ["flash", "pro"], "description": "Explicit override"},
             "effort": {"type": "string", "enum": EFFORTS, "description": "Explicit override"},
             "allowed_tools": {"type": "array", "items": {"type": "string"}, "description": "Extra pre-approved tools, e.g. 'Bash(npm test:*)', 'mcp__code-review-graph__*'. Edits are always allowed; other tools are denied unless listed."},
+            "add_dirs": {"type": "array", "items": {"type": "string"}, "description": "Extra absolute directories the worker may read AND edit besides cwd (--add-dir). Needed when the task touches paths outside cwd."},
             "mcp_config": {"type": "array", "items": {"type": "string"}, "description": "Extra MCP config files or JSON strings for the worker (--mcp-config). Needed for MCP servers that are project-scoped elsewhere, e.g. code-review-graph."},
             "timeout": {"type": "integer", "description": "Seconds, default 900"}}}}),
     "deepseek_models": (deepseek_models, {
@@ -126,7 +131,7 @@ def handle(msg):
         return None  # notification
     if method == "initialize":
         res = {"protocolVersion": msg["params"].get("protocolVersion", "2025-03-26"),
-               "capabilities": {"tools": {}}, "serverInfo": {"name": "deepseek", "version": "0.2.0"}}
+               "capabilities": {"tools": {}}, "serverInfo": {"name": "deepseek", "version": "0.2.3"}}
     elif method == "tools/list":
         res = {"tools": [{"name": n, **spec} for n, (_, spec) in TOOLS.items()]}
     elif method == "tools/call":

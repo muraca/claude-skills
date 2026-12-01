@@ -56,7 +56,8 @@ exit $f
 
 ## Report
 ````
-- Model tags: only `[haiku|sonnet|opus]`.
+- Model tags: `[haiku|sonnet|opus]`, or `[lead]` (lead does it itself, no dispatch).
+- `[lead]` is not parallel with other tasks: barrier.
 - `[parallel]`: consecutive `[parallel]` tasks start together; first task without tag is barrier.
 - Step markers: `[ ]` todo, `[x]` done, `[!]` blocked with `— reason`.
 - Notes: `> note: ...` under task, one line.
@@ -73,6 +74,7 @@ exit $f
    - Last task before gate `review T<n>-T<m> [sonnet]`, only if haiku tasks are consistent or delicate:
      - consistent: ≥10 steps that change code (tests excluded);
      - delicate: any step touches data (schema migration, data update/delete, file deletion), security (auth, permissions, secrets, untrusted input), concurrency (locks, async, races) or money.
+   - `[lead]` only if a subagent/worker can't do it: needs user interaction, user-level config or secrets, or paths/tools a worker is not given. Else never. `why:` under the title, one line.
 6. `[parallel]` only if: disjoint files, no shared build dir/lock (`target/`, `node_modules`), no ordering.
 7. Name check: every path/symbol exists (grep) or is created by an earlier step.
 8. Gate: every milestone gets a `## Gate` block, one `sh` script proving `Done when:`.

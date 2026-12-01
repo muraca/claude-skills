@@ -13,6 +13,7 @@ Tool: `mcp__plugin_deepseek_deepseek__deepseek_run` (plugin MCP server `deepseek
 - `allowed_tools`: edits inside `cwd` are always allowed; everything else is denied headless unless listed, e.g. `["Bash(npm test:*)", "mcp__code-review-graph__*"]`. Before each call, list what the prompt asks the worker to do and allow exactly that:
   - every command it must run (`Bash(python3:*)`, `Bash(cargo test:*)`, `Bash(git diff:*)`);
   - `Read` if the prompt names any file outside `cwd` (skill files, other repos): reading outside `cwd` is denied by default.
+- `add_dirs`: absolute dirs outside `cwd` the worker must read or write (edits there are denied otherwise). Paths the prompt reads/writes outside `cwd` go in `add_dirs` (narrowest dir, not `~`), or pick a common-parent `cwd`. Check silently; do not write the list out. Missed one: the `denied:` footer shows it, rerun.
 - `mcp_config`: extra MCP config files/JSON for the worker. Needed when a server (e.g. code-review-graph) is registered only for another project; pair it with `allowed_tools` for that server. Servers at user/plugin scope are inherited automatically.
 - `timeout`: seconds, default 900.
 
@@ -23,5 +24,5 @@ Add `mcp__plugin_deepseek_deepseek__deepseek_run` to `permissions.allow` in `~/.
 Do not retry or work around it. Tell the user to add the rule above, then stop.
 
 ## After
-1. Trust the reply. Verify with the project's tests, gate script or spot checks; do not read whole diffs. If the footer has a `denied:` line, rerun with those tools in `allowed_tools` if they were needed.
+1. Trust the reply. Verify with the project's tests, gate script or spot checks; do not read whole diffs. If the footer has a `denied:` line and the work is unfinished, rerun once with the fix: tools in `allowed_tools`, paths in `add_dirs`. Still denied: report the blocker to the caller; never finish the task yourself in its place.
 2. Report model, effort and token usage from the result footer.

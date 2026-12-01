@@ -38,10 +38,12 @@ Leads exactly one milestone of a plan in plan/. Then stops.
 - Dispatch calls go alone in their message, no Bash call alongside.
 - Fixed prompt, few lines: `Use plan:impl. Plan: <path>. Do T3. Reply in the impl format.`
 - Tag → `model` param of Agent tool. No effort set.
+- Tag `[lead]`: no dispatch; lead does it itself, same order/barrier rules: steps in order, mark `[x]`, run `Check:`. Only these tasks.
 
 ## External worker
 
-- If user says "delegate to X" and X accepts a Claude model, tag passes 1:1 as Claude model to X (effort: X's default).
+- If user says "delegate to X" and X accepts a Claude model, tag passes 1:1 as Claude model to X (effort: X's default). `[lead]` tasks are never delegated.
+- Task steps touch paths outside the project dir (e.g. `~/...`): give X access to them in its call, narrowest dir; do not list them in your reply.
 - X may not load skills by name: prompt says `Read ${CLAUDE_SKILL_DIR}/../impl/SKILL.md and follow it.` (resolve the path) instead of `Use plan:impl.`
 - Never name a worker here.
 
@@ -55,6 +57,7 @@ Leads exactly one milestone of a plan in plan/. Then stops.
 - `Check:` fail or error: re-dispatch once, same tag, with the error line.
 - Step stale (`[!]` missing file, renamed): obvious fix → edit step text, re-dispatch; else ask user.
 - Still blocked, or too hard for its tag: ask user (AskUserQuestion): rerun same tag / one tier up (haiku→sonnet→opus, recommended) / stop. Never change a tag silently.
+- Lead implements only `[lead]` tasks. External worker blocked (permission, path outside its cwd, tool missing) or reply says `blocked`/`denied`: fix the cause (grant access, widen scope, correct the prompt) and re-dispatch once; still blocked: AskUserQuestion: re-dispatch with a Claude subagent, same tag (recommended) / retry the worker with other settings / stop. Never do the task inline (a tag is never changed to `[lead]` here).
 - Deviation renames/deletes something the plan did not: add a `c "..."` line to the Gate block, grep the name in later milestones.
 
 ## Review task

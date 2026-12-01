@@ -14,9 +14,9 @@ Add this to `permissions.allow` in `~/.claude/settings.json`. Without it, auto m
 
 ## Use
 Only when you name DeepSeek ("delegate to DeepSeek"). Never auto-routed.
-- Tool `deepseek_run`: `prompt`, `cwd`, optional `claude_model` / `claude_effort` (mapped to a DeepSeek model and effort by `mapping.json`), `allowed_tools`, `mcp_config`, `timeout`.
+- Tool `deepseek_run`: `prompt`, `cwd`, optional `claude_model` / `claude_effort` (mapped to a DeepSeek model and effort by `mapping.json`), `allowed_tools`, `add_dirs`, `mcp_config`, `timeout`.
 - Tool `deepseek_models`: lists models and the mapping.
-- Edits inside `cwd` are allowed; any other tool (shell commands, reads outside `cwd`) must be listed in `allowed_tools`.
+- Edits inside `cwd` and `add_dirs` are allowed; any other tool (shell commands, reads outside `cwd`/`add_dirs`) must be listed in `allowed_tools`.
 - The reply ends with a footer: model, effort, tokens, and a `denied:` line if tools were refused.
 
 ## Notes

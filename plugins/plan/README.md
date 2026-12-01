@@ -15,7 +15,7 @@ Light planning workflow built to save tokens. Three skills, one plan format, no 
 
 ## Plan format, in short
 - README: `Goal:`, `Constraints:`, optional project `Gate:`, `Skip:`, status table (one line per milestone, with a one-line report).
-- Milestone: `Done when:`, tasks `## T<n> <title> [haiku|sonnet|opus]` (`[parallel]` to run together), steps as `- [ ]` checkboxes, a `Check:` per task, a `## Gate` shell block that proves the milestone, a `## Report`.
+- Milestone: `Done when:`, tasks `## T<n> <title> [haiku|sonnet|opus]` (`[parallel]` to run together; `[lead]` = the lead does it itself, only when a worker cannot), steps as `- [ ]` checkboxes, a `Check:` per task, a `## Gate` shell block that proves the milestone, a `## Report`.
 - Plans are written terse on purpose: every worker rereads them.
 
 ## Combine with other skills
