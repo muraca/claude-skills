@@ -23,7 +23,7 @@ Leads exactly one milestone of a plan in plan/. Then stops.
 
 ## Start
 
-1. Read Goal/Constraints + status table + current milestone. Prior reports only via grep, if needed.
+1. Read Goal/Constraints + status table + current milestone. Prior reports only via grep, if needed. `plan/<feature>/` exists → milestone files; only `plan/<feature>.md` → single-file layout.
 2. No Gate block (older plan): write one from `Done when:` before first dispatch. Format: first line `f=0; c(){ eval "$2" >/dev/null 2>&1 && echo "ok   $1" || { echo "FAIL $1"; f=1; }; }`, one `c "<name>" "<cmd>"` per check, last line `exit $f`.
 3. Set status to `doing`.
 
@@ -33,14 +33,16 @@ Leads exactly one milestone of a plan in plan/. Then stops.
 
 ## Dispatch
 
-- One subagent per task. Consecutive tasks, same tag, no `[parallel]` → may go in one dispatch.
+- One subagent per task, in plan order. Consecutive tasks, same tag, no `[parallel]` → may go in one dispatch.
+- Task without `[parallel]` is a barrier: dispatch it alone, wait for it, then go on. Consecutive `[parallel]` tasks: all calls in one message (they run concurrently; the results come back together). No file polling.
+- Dispatch calls go alone in their message, no Bash call alongside.
 - Fixed prompt, few lines: `Use plan:impl. Plan: <path>. Do T3. Reply in the impl format.`
 - Tag → `model` param of Agent tool. No effort set.
-- `[parallel]`: all in one message, background; wait for notification, no polling.
 
 ## External worker
 
 - If user says "delegate to X" and X accepts a Claude model, tag passes 1:1 as Claude model to X (effort: X's default).
+- X may not load skills by name: prompt says `Read ${CLAUDE_SKILL_DIR}/../impl/SKILL.md and follow it.` (resolve the path) instead of `Use plan:impl.`
 - Never name a worker here.
 
 ## Verify
@@ -57,10 +59,10 @@ Leads exactly one milestone of a plan in plan/. Then stops.
 
 ## Review task
 
-1. Dispatch like any task. Reviewer fixes clear bugs, writes the rest as `> note: review: ...`.
+1. Dispatch like any task. Reviewer fixes clear bugs (`> note: fixed: ...`), writes the rest as `> note: review: ...`.
 2. Open notes (`grep 'note: review:'`) → one `[haiku]` dispatch: `Use plan:impl. Plan: <path>. Fix review notes of T<k>.`; then one more review dispatch.
 3. Notes still open → keep them in plan, status `blocked`, tell user, stop.
-- `note: hint:` lines (scale, speed, lean) never trigger a fix round; list their count in Report.
+- `note: hint:` lines (scale, speed, lean) never trigger a fix round. Report lists counts of fixed / hint / open notes.
 
 ## Gate (lead's job)
 
@@ -75,7 +77,7 @@ Leads exactly one milestone of a plan in plan/. Then stops.
 
 - `## Report` in milestone file: done, deviations, skipped/risks, next step.
 - Update README status table row: status `done|blocked`, report one line.
-- Final message ≤5 lines + ready-to-paste prompt for next lead, in a code block:
+- Final message ≤5 lines. No later milestone in the table → say `plan complete`, no prompt. Else a ready-to-paste prompt for next lead, in a code block:
   - mirrors user's original instructions, milestone updated;
   - carries over conditions and skills user gave (usage limit, external worker), skill names verbatim;
   ```

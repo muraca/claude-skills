@@ -1,6 +1,6 @@
 {
   "name": "deepseek",
   "description": "Run paid DeepSeek models (flash, pro) as headless Claude Code workers via an MCP server, with effort mapping from Claude model+effort.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": { "name": "Matteo Muraca" }
 }

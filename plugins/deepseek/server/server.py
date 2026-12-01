@@ -23,10 +23,10 @@ def api_key():
 
 
 def resolve(args, m):
-    """Explicit model/effort win; else map claude_model+claude_effort; else default."""
+    """Explicit model/effort win; else map claude_model (+claude_effort, default medium); else default."""
     alias, effort = m["default"]
-    cm, ce = args.get("claude_model"), args.get("claude_effort")
-    if cm and ce:
+    cm, ce = args.get("claude_model"), args.get("claude_effort") or "medium"
+    if cm:
         try:
             alias, effort = m["map"][cm.lower()][ce.lower()]
         except KeyError:
@@ -103,7 +103,7 @@ TOOLS = {
             "prompt": {"type": "string", "description": "Complete self-contained instructions"},
             "cwd": {"type": "string", "description": "Absolute working directory"},
             "claude_model": {"type": "string", "enum": ["haiku", "sonnet", "opus", "fable"], "description": "Claude model this replaces; mapped via mapping.json"},
-            "claude_effort": {"type": "string", "enum": EFFORTS, "description": "Claude effort this replaces; with claude_model picks DeepSeek model+effort"},
+            "claude_effort": {"type": "string", "enum": EFFORTS, "description": "Claude effort this replaces; with claude_model picks DeepSeek model+effort (default medium when claude_model is set)"},
             "model": {"type": "string", "enum": ["flash", "pro"], "description": "Explicit override"},
             "effort": {"type": "string", "enum": EFFORTS, "description": "Explicit override"},
             "allowed_tools": {"type": "array", "items": {"type": "string"}, "description": "Extra pre-approved tools, e.g. 'Bash(npm test:*)', 'mcp__code-review-graph__*'. Edits are always allowed; other tools are denied unless listed."},

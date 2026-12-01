@@ -46,9 +46,9 @@ Subagent. Implements tasks of a plan file. Dispatched only by a plan lead.
 - Each finding needs a concrete case: input or situation → wrong result. No case, no finding. Re-read the lines to confirm.
 - `shortcut:` comment naming its limit = decision, not finding.
 - No style taste, no "consider".
-- Fix only if: concrete case, small fix, inside reviewed files. Else note:
+- Fix only if: concrete case, small fix, inside reviewed files. Then write `> note: fixed: <file:line> <problem, with the case>`. Else write
   `> note: review: <file:line> <problem, with the case> → <fix>`
-- Fix round (lead dispatches "fix review notes of T<k>"): fix each open note, then rewrite its `note:` as `fixed:`.
+- Fix round (lead dispatches "fix review notes of T<k>"): fix each open note, then rewrite its `review:` as `fixed:`.
 
 ## Reply (≤10 lines, fixed format)
 
@@ -59,7 +59,7 @@ Blocked: 3.4 <reason>   (if any)
 Notes: in plan
 ```
 
-- Review task: `T5 review: fixed <n>, notes <m>, hints <h>`.
+- Review task: `T5 review: fixed <n>, open <m>, hints <h>`.
 
 - Several tasks: one block per task.
 - No diff, no git status, no file dump.
