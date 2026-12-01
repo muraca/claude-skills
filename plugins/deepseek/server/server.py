@@ -86,8 +86,13 @@ def deepseek_run(args):
         lines.insert(0, "[worker reported error]")
     denials = out.get("permission_denials")
     if isinstance(denials, list) and denials:
-        lines.append("denied: " + ", ".join(
-            d.get("tool_name", str(d)) if isinstance(d, dict) else str(d) for d in denials))
+        def _d(d):
+            if not isinstance(d, dict):
+                return str(d)
+            ti = d.get("tool_input") or {}
+            arg = ti.get("command") or ti.get("file_path") or ""
+            return f"{d.get('tool_name', '?')}({arg[:60]})" if arg else d.get("tool_name", "?")
+        lines.append("denied: " + ", ".join(_d(d) for d in denials))
     return "\n".join(lines)
 
 
