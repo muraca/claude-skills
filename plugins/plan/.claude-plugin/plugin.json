@@ -1,0 +1,8 @@
+{
+  "name": "plan",
+  "description": "Plan a feature into milestones, lead one milestone per session, implement tasks as dispatched.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Matteo Muraca"
+  }
+}
