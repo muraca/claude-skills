@@ -18,5 +18,8 @@ Light planning workflow built to save tokens. Three skills, one plan format, no 
 - Milestone: `Done when:`, tasks `## T<n> <title> [haiku|sonnet|opus]` (`[parallel]` to run together; `[lead]` = the lead does it itself, only when a worker cannot), steps as `- [ ]` checkboxes, a `Check:` per task, a `## Gate` shell block that proves the milestone, a `## Report`.
 - Plans are written terse on purpose: every worker rereads them.
 
+## Big plans
+`plan:write` never forks. Over 4 milestones or 60 steps it shows an outline and asks first (write all / first N / shrink / sequential subagents). Writing a big plan costs a lot of output: set a usage limit in the prompt. An agent cannot report after a usage limit hits; rerun `/plan:write plan/<feature>` to write only the milestone files still missing or cut off. On the big-plan path the writer keeps `plan/<feature>/_context.md` (decisions and refs to what later milestones consume; no README content) so subagents and reruns do not re-read or re-decide; leads ignore it.
+
 ## Combine with other skills
 Say it in the prompt when you run the lead, e.g. "stop at 80% of the session" (a usage-monitoring skill) or "delegate the tasks to <worker>" (a worker skill that accepts a Claude model). The tag of each task is passed as the Claude model.

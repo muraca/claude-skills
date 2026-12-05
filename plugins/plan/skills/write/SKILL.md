@@ -5,7 +5,7 @@ description: Use when the user asks to plan a feature or replan milestones into 
 
 # Plan: write
 
-Planner. Reads a feature or replan request. Writes plan/ files. Implements nothing.
+Planner. Reads a feature or replan request. Writes plan/ files. Implements nothing. Never forks.
 
 ## Plan file format
 
@@ -76,7 +76,7 @@ exit $f
      - delicate: any step touches data (schema migration, data update/delete, file deletion), security (auth, permissions, secrets, untrusted input), concurrency (locks, async, races) or money.
    - `[lead]` only if a subagent/worker can't do it: needs user interaction, user-level config or secrets, or paths/tools a worker is not given. Else never. `why:` under the title, one line.
 6. `[parallel]` only if: disjoint files, no shared build dir/lock (`target/`, `node_modules`), no ordering.
-7. Name check: every path/symbol exists (grep) or is created by an earlier step.
+7. Name check: every path/symbol exists (grep) or is created by an earlier step. Depends on something another milestone adds: read that milestone file, never write "may exist"/"assume". Not written yet → write it first.
 8. Gate: every milestone gets a `## Gate` block, one `sh` script proving `Done when:`.
    - First line: the `c()` helper as in the format. One `c "<name>" "<cmd>"` per check; prints `ok`/`FAIL <name>` only; exits non-zero on any FAIL.
    - Checks: greps (old names gone, new ones present), `git status --short -- <paths>`, project tests, smoke/e2e.
@@ -94,9 +94,41 @@ Plan reread by every worker; every word costs N times:
 - motivation only if non-obvious, max one line (`why:`);
 - no repetition: README content not repeated in milestone files;
 - no context prose, history, discarded alternatives;
-- no code blocks except commands and signatures;
+- source doc (design, spec): point, never copy: `implement per DESIGN.md §4.2 — path`;
+- no code blocks except commands and signatures of new interfaces;
 - no line limit: length set by step count, not prose.
+
+## Size gate
+
+Before writing any file, outline: per milestone title, `Done when:`, step estimate. Milestone >25 steps → split it in the outline.
+Total >4 milestones or >60 steps → AskUserQuestion, totals in the question, options:
+- write all now;
+- write first N milestones, then stop;
+- shrink (say what to cut → `Skip:`);
+- subagents, with your proposed split (see Agents).
+Under threshold: write straight through.
+Then README, then milestone files one after another, each complete before the next, never concurrently.
+Gate was asked (big plan): after README write `plan/<feature>/_context.md` (see Agents). Leads never read it.
+README exists, rerun: read `_context.md` if present, write only milestone files missing or without `## Report`.
+
+## Agents
+
+- Never fork. Never resume agents in bulk.
+- Subagents only if the prompt asks or the user approves (Size gate). Fresh agent, not fork.
+- One at a time, each starts after the previous one's files exist. Never parallel.
+- Proposed split: chunks of consecutive milestones that share decisions or interfaces, in dependency order; a milestone never split across agents.
+- Fresh agent re-reads and re-decides what you already know. `_context.md` replaces your context. Nothing the README already says; every line is consumed by a later milestone:
+  - decisions: user answers and choices, one line each, why only if non-obvious;
+  - refs: `path#section — what, used by M5`: source docs, existing code, or what an earlier milestone file of this plan defines (`m3-engine.md#T2`). A pointer to read, never a copy, never a changelog.
+- Agent prompt: README path, `_context.md`, its milestone numbers with `Done when:`, `Read ${CLAUDE_SKILL_DIR}/SKILL.md` for format and style.
+- Agent reads only the pointed sections (offset/limit), never whole docs. Something missing: read narrowly, never guess.
+- Agent appends to `_context.md` before replying: only a decision or ref a later milestone consumes, not what it wrote.
+- Before the next dispatch you read the appended lines, edit or trim: wrong, duplicate, README-repeated, or consumed by no later milestone. They feed every later agent.
+
+## Usage limit
+
+- If user or README sets one and usage is readable: check before each milestone file and each subagent, never mid-write.
 
 ## Reply
 
-Files created, status table, one line of risks.
+Files created, status table, one line of risks. Stopped early → ready-to-paste `/plan:write plan/<feature>` prompt to continue, in a code block.
