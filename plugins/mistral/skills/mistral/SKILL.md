@@ -13,7 +13,9 @@ Tool: `mcp__plugin_mistral_mistral__mistral_run` (plugin MCP server `mistral`; i
 - `allowed_tools`: shell command prefixes the worker may run; edits inside `cwd` are always allowed, any other command is denied headless. Before each call, list what the prompt asks the worker to run and allow exactly that, e.g. `["python3", "npm test", "git diff"]` (`Bash(cargo test:*)` style also works; non-Bash rules are ignored). Chained commands (`a && b`) need every part allowed.
 - `add_dirs`: absolute dirs outside `cwd` the worker must read or write (both are denied otherwise). Use the narrowest dir (not `~`), or pick a common-parent `cwd`. Check silently; do not write the list out. Missed one: the `denied:` footer shows it, rerun.
 - `skills`: names of installed Claude plugins whose skills the worker needs, e.g. `["plan"]`, when the prompt tells it to use one of their skills.
-- `max_turns` (default 100), `timeout` seconds (default 900).
+- Worker cannot write or redirect outside `cwd`/`add_dirs` (e.g. `/tmp`): say so in the prompt ("no files in /tmp, no redirects").
+- `timeout` seconds (default 900).
+- `max_turns` (default 100; long tasks: about 30 per step, up to 300; also raise `timeout`). `[worker stopped: turn_limit]` = it ran out mid-task.
 
 ## Setup (once)
 Add `mcp__plugin_mistral_mistral__mistral_run` to `permissions.allow` in `~/.claude/settings.json`. Without it, auto mode can deny the call without a reason, mid-run. Needs `vibe` installed and `MISTRAL_API_KEY` (see README).

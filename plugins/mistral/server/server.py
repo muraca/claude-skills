@@ -3,7 +3,7 @@
 import json, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 EXTRA_BIN_DIRS = [os.path.expanduser("~/.local/bin"), "/opt/homebrew/bin", "/usr/local/bin"]
 EFFORTS = ["low", "medium", "high", "xhigh", "max"]
 STOP_OUTCOMES = {"turn_limit", "token_limit", "price_limit", "deadline", "terminated", "length", "refusal"}
