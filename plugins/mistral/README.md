@@ -17,7 +17,11 @@ Only when you name Mistral ("delegate to Mistral"). Never auto-routed.
 - Tool `mistral_run`: `prompt`, `cwd`, optional `claude_model` / `claude_effort` (mapped to a Mistral model and thinking level by `mapping.json`), `model` / `effort` overrides, `allowed_tools`, `add_dirs`, `skills`, `max_turns`, `timeout`.
 - Tool `mistral_models`: lists models, their thinking levels and the mapping.
 - Edits inside `cwd` and `add_dirs` are allowed. Shell commands must be listed in `allowed_tools` as command prefixes (`"python3"`, `"npm test"`); reads outside `cwd` need `add_dirs`.
-- The reply ends with a footer: model, thinking level, tokens, and a `denied:` line if tools were refused.
+- The reply ends with a footer: model, thinking level, wall seconds, step count, input/cached/output tokens (reasoning tokens only when `export.json` usage carries them; otherwise not reported), and a `denied: N (tool names)` line if commands were refused.
+- Worker prompts keep expensive verification out of the worker: no full build/test suite (`cargo build`/`cargo test`, `mvn verify`/`mvn test` on the whole project, `npm test`); at most a cheap targeted check (`cargo check -p <crate>`, `mvn -Dtest=<Class> test`, one filtered test), output piped to `tail`. Full build/test and the gate belong to the lead, once, after the task.
+- `allowed_tools` must cover every part of pipelines the worker runs; always include `rg`, `grep`, `head`, `tail`, `ls`, `wc`, `cat` (add `rm`/`mv` only when the task needs them). Never shell wrappers (`zsh -lc '...'`) — the inner command is checked and denied. A tool the worker cannot run (npm, code generators, git write commands) belongs to the lead: say so in the prompt and list the unavailable tools explicitly.
+- `max_turns`: about 1.5x the expected step count (normal task 60-80), `timeout` proportional.
+- Load plugin skills via the `skills` parameter; never tell the worker to read a SKILL.md by path. `add_dirs` is only for directories the worker must read or edit.
 
 ## Notes
 - Models: `nano` = `mistral-5-0-nano` (cheapest), `flash` = `mistral-5-0-flash`, `medium` = `mistral-medium-latest`, `large` = `mistral-large-4-0`. Edit `mapping.json` to change them or the Claude model+effort mapping. Thinking levels differ per model.

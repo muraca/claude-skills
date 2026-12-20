@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """MCP stdio server: runs headless Mistral Vibe (`vibe -p`) against the Mistral API."""
-import json, os, re, shutil, subprocess, sys, tempfile
+import json, os, re, shutil, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 EXTRA_BIN_DIRS = [os.path.expanduser("~/.local/bin"), "/opt/homebrew/bin", "/usr/local/bin"]
 EFFORTS = ["low", "medium", "high", "xhigh", "max"]
 STOP_OUTCOMES = {"turn_limit", "token_limit", "price_limit", "deadline", "terminated", "length", "refusal"}
@@ -118,8 +118,10 @@ def mistral_run(args):
             cmd += ["--add-dir", d]
         try:
             # vibe stops itself at --time-limit; the hard limit here only guards against a hung process
+            t0 = time.monotonic()
             r = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True,
                                timeout=timeout + 60)
+            wall = time.monotonic() - t0
         except subprocess.TimeoutExpired:
             raise RuntimeError(f"vibe hung past {timeout + 60}s (edits made so far are kept in {cwd})")
         try:
@@ -137,13 +139,18 @@ def mistral_run(args):
         err = (exp.get("error") or {}).get("message") if isinstance(exp.get("error"), dict) else exp.get("error")
         lines.insert(0, f"[worker stopped: {outcome}{': ' + str(err) if err else ''}]"
                      + (" Work may be unfinished; edits so far are kept." if outcome in STOP_OUTCOMES else ""))
-    lines.append(f"\n---\nmodel={alias} ({model_id}) thinking={thinking} steps={exp.get('steps')} "
-                 f"tokens in={usage.get('input_tokens')} (cached={usage.get('cached_input_tokens')}) "
-                 f"out={usage.get('output_tokens')} (cost not computed: vibe has no built-in Mistral prices)")
+    toks = (f"tokens in={usage.get('input_tokens')} (cached={usage.get('cached_input_tokens')}) "
+            f"out={usage.get('output_tokens')}")
+    if usage.get("reasoning_tokens") is not None:  # only if export.json usage carries it
+        toks += f" reason={usage['reasoning_tokens']}"
+    lines.append(f"\n---\nmodel={alias} ({model_id}) thinking={thinking} wall={wall:.0f}s "
+                 f"steps={exp.get('steps')} {toks}")
     warns = exp.get("warnings") or []
-    denied = [w.get("source", "?") for w in warns if isinstance(w, dict) and "denied" in w.get("message", "")]
-    if denied:
-        lines.append("denied: " + ", ".join(dict.fromkeys(denied))
+    denied_all = [w.get("source", "?") for w in warns
+                  if isinstance(w, dict) and "denied" in w.get("message", "")]
+    if denied_all:
+        names = list(dict.fromkeys(denied_all))
+        lines.append(f"denied: {len(denied_all)} ({', '.join(names)})"
                      + " (add bash command prefixes to allowed_tools, dirs to add_dirs)")
     return "\n".join(lines)
 
