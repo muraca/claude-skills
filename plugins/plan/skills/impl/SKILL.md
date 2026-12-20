@@ -14,10 +14,18 @@ Subagent. Implements tasks of a plan file. Dispatched only by a plan lead.
 - Step markers: `[ ]` todo, `[x]` done, `[!]` blocked with `— reason`.
 - Notes: `> note: ...` under the task, one line. Details go here, not in the reply.
 
+## Ticking (hard rule, the lead and crash recovery depend on it)
+
+- The plan file is the only progress record. Right after each step is done and minimally verified, edit its line `- [ ]` → `- [x]` (or `- [!] ... — reason`) BEFORE starting the next step. Never batch ticks, never tick at the end.
+- Before replying, `grep -n '^- \[ \]' <milestone file>` over own tasks: every step must be `[x]` or `[!]`. An open step in a `done` reply is a failed task. Unfinished work (out of budget, stuck): reply `blocked`, leave unfinished steps `[ ]`, ticked steps stay ticked.
+- Resumed task (some steps already `[x]`): trust them, start at the first `[ ]`.
+- Step budget: about 15 tool calls per step. Over that and still not done: mark it `[!] ... — reason`, go on to the next. Audit/grep steps: one `rg` per question, write the findings into the plan, then tick.
+
 ## Per step
 
-- Do it, minimal verify, then mark `- [x]` right away (progress real-time, resume after crash).
+- Do it, minimal verify, tick (see Ticking).
 - Minimal complete change, nothing extra.
+- Stay inside the repo: no scratch scripts or logs in `/tmp`, no redirects outside it (an external worker may be denied them). Run checks directly and read their exit code; never pipe a check into `tail`/`head` (hides the exit code).
 - Bug fix: grep callers first, fix root cause.
 - Non-trivial logic → one small test.
 - Shortcut with known limit → comment: `shortcut: <limit>, <when to upgrade>`.

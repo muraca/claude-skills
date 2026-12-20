@@ -45,6 +45,8 @@ Leads exactly one milestone of a plan in plan/. Then stops.
 - If user says "delegate to X" and X accepts a Claude model, tag passes 1:1 as Claude model to X (effort: X's default). `[lead]` tasks are never delegated.
 - Task steps touch paths outside the project dir (e.g. `~/...`): give X access to them in its call, narrowest dir; do not list them in your reply.
 - X may not load skills by name: prompt says `Read ${CLAUDE_SKILL_DIR}/../impl/SKILL.md and follow it.` (resolve the path) instead of `Use plan:impl.`
+- Worker prompt also says: `Tick each step in the plan file the moment it is done.`
+- Budget: if X takes turn/time limits, set turns to about 30 per step of the dispatched task (cap 300) and time to at least 1800 s for tasks of 4+ steps.
 - Never name a worker here.
 
 ## Verify
@@ -53,6 +55,8 @@ Leads exactly one milestone of a plan in plan/. Then stops.
 - No full diff reads, no full `git status`.
 
 ## Failures
+
+- Worker failed (stopped on a limit, error, `blocked`, `denied`, no impl-format reply): first take stock yourself, never ask the user to: `grep -c '^- \[x\]'` and `grep -n '^- \[ \]'` on the task, plus `git diff --stat`. Report that state in one line. Then re-dispatch once (resume: the worker starts at the first `[ ]`) with the cause fixed (more turns/time, tool or path granted); steps still `[ ]` after a worker that claims done count as failure.
 
 - `Check:` fail or error: re-dispatch once, same tag, with the error line.
 - Step stale (`[!]` missing file, renamed): obvious fix → edit step text, re-dispatch; else ask user.
