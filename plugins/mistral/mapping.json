@@ -1,0 +1,29 @@
+{
+  "models": {
+    "nano": { "id": "mistral-5-0-nano", "thinking": ["low", "high", "max"] },
+    "flash": { "id": "mistral-5-0-flash", "thinking": ["low", "high", "max"] },
+    "medium": { "id": "mistral-medium-latest", "thinking": ["none", "high"] },
+    "large": { "id": "mistral-large-4-0", "thinking": ["low", "medium", "high"] }
+  },
+  "map": {
+    "haiku": {
+      "low": ["nano", "low"], "medium": ["nano", "low"],
+      "high": ["nano", "high"], "xhigh": ["nano", "high"], "max": ["nano", "max"]
+    },
+    "sonnet": {
+      "low": ["flash", "low"], "medium": ["flash", "low"],
+      "high": ["flash", "high"], "xhigh": ["flash", "max"],
+      "max": ["medium", "high"]
+    },
+    "opus": {
+      "low": ["medium", "none"],
+      "medium": ["medium", "high"], "high": ["medium", "high"],
+      "xhigh": ["large", "medium"], "max": ["large", "high"]
+    },
+    "fable": {
+      "low": ["large", "high"], "medium": ["large", "high"], "high": ["large", "high"],
+      "xhigh": ["large", "high"], "max": ["large", "high"]
+    }
+  },
+  "default": ["medium", "high"]
+}

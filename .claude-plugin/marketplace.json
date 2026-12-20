@@ -23,6 +23,11 @@
       "description": "Paid DeepSeek models as file-editing workers via MCP, with Claude model+effort mapping."
     },
     {
+      "name": "mistral",
+      "source": "./plugins/mistral",
+      "description": "Paid Mistral models as file-editing workers via MCP (Mistral Vibe), with Claude model+effort mapping."
+    },
+    {
       "name": "plan",
       "source": "./plugins/plan",
       "description": "Plan a feature into milestones, lead one milestone per session, implement tasks as dispatched."

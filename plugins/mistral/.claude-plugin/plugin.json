@@ -1,0 +1,6 @@
+{
+  "name": "mistral",
+  "description": "Run paid Mistral models (nano, flash, medium, large) as headless Mistral Vibe workers via an MCP server, with effort mapping from Claude model+effort.",
+  "version": "0.1.0",
+  "author": { "name": "Matteo Muraca" }
+}
