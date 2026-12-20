@@ -3,10 +3,11 @@
 import json, os, re, shutil, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "0.1.2"
+VERSION = "0.1.3"
 EXTRA_BIN_DIRS = [os.path.expanduser("~/.local/bin"), "/opt/homebrew/bin", "/usr/local/bin"]
 EFFORTS = ["low", "medium", "high", "xhigh", "max"]
 STOP_OUTCOMES = {"turn_limit", "token_limit", "price_limit", "deadline", "terminated", "length", "refusal"}
+DEFAULT_READONLY_PREFIXES = ["rg", "grep", "head", "tail", "ls", "wc", "cat", "echo", "sed"]
 
 
 def load_mapping():
@@ -101,9 +102,8 @@ def mistral_run(args):
     sdirs = skill_dirs(args.get("skills"))
     if sdirs:
         env["VIBE_SKILL_PATHS"] = json.dumps(sdirs)
-    prefixes = bash_prefixes(args.get("allowed_tools"))
-    if prefixes:
-        env["VIBE_TOOLS__BASH__ALLOWLIST_EXTRA"] = json.dumps(prefixes)
+    prefixes = list(dict.fromkeys([*DEFAULT_READONLY_PREFIXES, *bash_prefixes(args.get("allowed_tools"))]))
+    env["VIBE_TOOLS__BASH__ALLOWLIST_EXTRA"] = json.dumps(prefixes)
 
     with tempfile.TemporaryDirectory(prefix="mistral-run-") as tmp:
         prompt_file, out_dir = os.path.join(tmp, "prompt.md"), os.path.join(tmp, "out")
@@ -170,7 +170,7 @@ TOOLS = {
             "claude_effort": {"type": "string", "enum": EFFORTS, "description": "Claude effort this replaces; with claude_model picks Mistral model+thinking (default medium when claude_model is set)"},
             "model": {"type": "string", "enum": ["nano", "flash", "medium", "large"], "description": "Explicit override"},
             "effort": {"type": "string", "enum": ["none", "low", "medium", "high", "max"], "description": "Explicit thinking level override; must be valid for the model (see mistral_models)"},
-            "allowed_tools": {"type": "array", "items": {"type": "string"}, "description": "Shell command prefixes the worker may run, e.g. 'npm test', 'python3', or 'Bash(cargo test:*)'. Edits in cwd/add_dirs are always allowed; any other command is denied. Chained commands (a && b) need every part allowed."},
+            "allowed_tools": {"type": "array", "items": {"type": "string"}, "description": "Shell command prefixes the worker may run, e.g. 'npm test', 'python3', or 'Bash(cargo test:*)'. Edits in cwd/add_dirs are always allowed; the read-only set rg, grep, head, tail, ls, wc, cat, echo, sed is always merged in; any other command is denied. Chained commands (a && b) need every part allowed."},
             "add_dirs": {"type": "array", "items": {"type": "string"}, "description": "Extra absolute directories the worker may read AND edit besides cwd (--add-dir)."},
             "skills": {"type": "array", "items": {"type": "string"}, "description": "Installed Claude plugin names whose skills the worker should load, e.g. ['plan', 'ponytail']. ~/.claude/skills and ~/.agents/skills always load."},
             "max_turns": {"type": "integer", "description": "Max assistant turns, default 100"},
