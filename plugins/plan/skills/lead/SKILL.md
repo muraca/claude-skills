@@ -44,9 +44,11 @@ Leads exactly one milestone of a plan in plan/. Then stops.
 
 - If user says "delegate to X" and X accepts a Claude model, tag passes 1:1 as Claude model to X (effort: X's default). `[lead]` tasks are never delegated.
 - Task steps touch paths outside the project dir (e.g. `~/...`): give X access to them in its call, narrowest dir; do not list them in your reply.
-- X may not load skills by name: prompt says `Read ${CLAUDE_SKILL_DIR}/../impl/SKILL.md and follow it.` (resolve the path) instead of `Use plan:impl.`
+- If X accepts a `skills` parameter, load plugin skills through it (e.g. `["plan"]`) and tell the worker in the prompt to follow the plan:impl skill. Never tell it to read a SKILL.md by path. If X cannot load skills, inline the impl skill's content in the prompt instead. `add_dirs` is only for directories the worker must read or edit.
 - Worker prompt also says: `Tick each step in the plan file the moment it is done.`
-- Budget: if X takes turn/time limits, set turns to about 30 per step of the dispatched task (cap 300) and time to at least 1800 s for tasks of 4+ steps.
+- Worker prompt repeats the verification constraint: no full build/test suite in the worker (e.g. `cargo build`/`cargo test`, `mvn verify`/`mvn test` on the whole project, `npm test`); at most a cheap targeted check (e.g. `cargo check -p <crate>`, `mvn -Dtest=<Class> test`, one filtered test), output piped to `tail`. Full build/test and the Gate run once, here, after the task.
+- `allowed_tools` must cover every part of pipelines the worker runs; always include `rg`, `grep`, `head`, `tail`, `ls`, `wc`, `cat`; add `rm`/`mv` only when the task needs them. Never shell wrappers (`zsh -lc '...'`) to smuggle a command past the allowlist — the inner command is checked and denied. A tool the worker cannot run (npm, code generators, git write commands) belongs to the lead: say so in the prompt and list the unavailable tools explicitly.
+- Budget: `max_turns` about 1.5x the task's expected step count (normal task 60-80), `timeout` proportional.
 - Never name a worker here.
 
 ## Verify
@@ -73,6 +75,7 @@ Leads exactly one milestone of a plan in plan/. Then stops.
 
 ## Gate (lead's job)
 
+- The full build/test suite runs only here, once — never in a worker dispatch.
 - Run the milestone Gate block once, at the end, without retyping it:
   - milestone file: `awk '/^## Gate/{g=1} g&&/^```sh/{p=1;next} p&&/^```/{exit} p' <file> | bash`
   - single file, milestone `<n>`: `awk -v m=<n> '$0~"^## M"m"( |$)"{s=1;next} s&&/^## /{exit} s&&/^#+ Gate/{g=1} g&&/^```sh/{p=1;next} p&&/^```/{exit} p' <file> | bash`

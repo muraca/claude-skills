@@ -67,7 +67,7 @@ exit $f
 1. Read the code the change touches → scope (callers, tests, fixtures, config, exports).
 2. Each piece through smallest-change scale: needed? already in codebase? stdlib? installed dep? → one-line `Skip:` in README.
 3. Milestone = one lead session, ends at gate, verifiable result.
-4. Task = one dispatch. Atomic steps, exact paths, one `Check:` per task.
+4. Task = one dispatch. Atomic steps, exact paths, one `Check:` per task. `Check:` is a cheap targeted check only (e.g. `cargo check -p <crate>`, `mvn -Dtest=<Class> test`, one filtered test), never the full build/test suite (`cargo build`/`cargo test`, `mvn verify`/`mvn test` on the whole project, `npm test`); the full suite lives only in the milestone Gate.
 5. Model tags, default `[haiku]`:
    - `[sonnet]`/`[opus]`: ask twice — "with more explicit steps does haiku suffice?" and "split so haiku does most?"
    - `why:` under the title: `[sonnet]` → `why: <why haiku fails>`, `[opus]` → `why: <why sonnet fails>`. Can't write it → one tier down.
@@ -79,7 +79,7 @@ exit $f
 7. Name check: every path/symbol exists (grep) or is created by an earlier step. Depends on something another milestone adds: read that milestone file, never write "may exist"/"assume". Not written yet → write it first.
 8. Gate: every milestone gets a `## Gate` block, one `sh` script proving `Done when:`.
    - First line: the `c()` helper as in the format. One `c "<name>" "<cmd>"` per check; prints `ok`/`FAIL <name>` only; exits non-zero on any FAIL.
-   - Checks: greps (old names gone, new ones present), `git status --short -- <paths>`, project tests, smoke/e2e.
+   - Checks: greps (old names gone, new ones present), `git status --short -- <paths>`, project tests, smoke/e2e. Full build/test suite belongs here, never in a task `Check:`.
    - Project gate (README `Gate:`): only in milestones where it should pass; milestones may break things a later one fixes. Always in the last milestone.
 9. Replan: milestone deletes/renames something → grep that name in later plans, fix now.
 10. Never plan away: validation at trust boundaries, error handling that prevents data loss, security, anything the user asked for.

@@ -33,6 +33,7 @@ Subagent. Implements tasks of a plan file. Dispatched only by a plan lead.
 ## Per task
 
 - Run its `Check:` at end. Gate is not impl's job.
+- Never run a full build/test suite to self-verify (e.g. `cargo build`/`cargo test`, `mvn verify`/`mvn test` on the whole project, `npm test`); run only the task's `Check:` — a cheap targeted check (e.g. `cargo check -p <crate>`, `mvn -Dtest=<Class> test`, one filtered test). Full build/test and the Gate belong to the lead, once, after the task.
 - `Check:` fails: fix within own steps; still failing → blocked.
 - Never cut: validation at trust boundaries, error handling that prevents data loss, security, anything the user asked for.
 
