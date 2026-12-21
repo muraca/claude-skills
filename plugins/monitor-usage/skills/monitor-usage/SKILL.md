@@ -37,12 +37,12 @@ Prints one JSON object for the active profile:
 
 ## Check before each unit of work
 
-A unit is the smallest piece that is safe to stop after (a plan task, a subagent dispatch, a file).
+A unit is the smallest piece that is safe to stop after (a task, a subagent dispatch, a file).
 
 1. Read the value.
 2. Compare with the user's limit. Count the work about to start: a unit costs more than the last reading shows, so leave room. Measured: the app samples about every 10 minutes and a subagent run lands 3 to 5 points (Sonnet more than Haiku), so the reading lags. When the user gives no margin, stop when the reading is within 5 points of the limit or past it. Prefer small units (a few steps) when the reading is within 10 points.
    - After the stop, the main agent's own turns also cost: write the final report once and make no further tool calls until the user speaks or the wait ends.
-3. Past the limit: finish nothing new. Leave the work in a clean state (nothing half edited, plan ticks true), then report in one message: the percentage, what is done, what is next, the reset time.
+3. Past the limit: finish nothing new. Leave the work in a clean state (nothing half edited, progress marks true), then report in one message: the percentage, what is done, what is next, the reset time.
 
 Check between units, never in the middle of one. A subagent running in the background cannot be paused: check before you dispatch it.
 
