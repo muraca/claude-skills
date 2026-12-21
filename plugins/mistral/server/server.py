@@ -3,7 +3,7 @@
 import json, os, re, shutil, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "0.1.3"
+VERSION = "0.1.4"
 EXTRA_BIN_DIRS = [os.path.expanduser("~/.local/bin"), "/opt/homebrew/bin", "/usr/local/bin"]
 EFFORTS = ["low", "medium", "high", "xhigh", "max"]
 STOP_OUTCOMES = {"turn_limit", "token_limit", "price_limit", "deadline", "terminated", "length", "refusal"}
@@ -162,7 +162,7 @@ def mistral_models(_):
 
 TOOLS = {
     "mistral_run": (mistral_run, {
-        "description": "Run a paid Mistral worker (headless Mistral Vibe) that can read/edit files and run allowed shell commands. Blocks until done. Give a self-contained prompt; verify with the project's tests/gate or spot checks.",
+        "description": "Run a paid Mistral worker (headless Mistral Vibe) that can read/edit files and run allowed shell commands. Blocks until done. Give a self-contained prompt; verify with the project's tests or spot checks.",
         "inputSchema": {"type": "object", "required": ["prompt", "cwd"], "properties": {
             "prompt": {"type": "string", "description": "Complete self-contained instructions"},
             "cwd": {"type": "string", "description": "Absolute working directory"},
