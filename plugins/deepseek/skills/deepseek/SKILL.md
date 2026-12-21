@@ -24,5 +24,5 @@ Add `mcp__plugin_deepseek_deepseek__deepseek_run` to `permissions.allow` in `~/.
 Do not retry or work around it. Tell the user to add the rule above, then stop.
 
 ## After
-1. Trust the reply. Verify with the project's tests, gate script or spot checks; do not read whole diffs. If the footer has a `denied:` line and the work is unfinished, rerun once with the fix: tools in `allowed_tools`, paths in `add_dirs`. Still denied: report the blocker to the caller; never finish the task yourself in its place.
+1. Trust the reply. Verify with the project's tests or spot checks; do not read whole diffs. If the footer has a `denied:` line and the work is unfinished, rerun once with the fix: tools in `allowed_tools`, paths in `add_dirs`. Still denied: report the blocker to the caller; never finish the task yourself in its place.
 2. Report model, effort and token usage from the result footer.

@@ -107,7 +107,7 @@ def deepseek_models(_):
 
 TOOLS = {
     "deepseek_run": (deepseek_run, {
-        "description": "Run a paid DeepSeek worker (headless Claude Code on DeepSeek) that can read/edit files and use your MCP servers and skills. Blocks until done. Give a self-contained prompt; verify with the project's tests/gate or spot checks.",
+        "description": "Run a paid DeepSeek worker (headless Claude Code on DeepSeek) that can read/edit files and use your MCP servers and skills. Blocks until done. Give a self-contained prompt; verify with the project's tests or spot checks.",
         "inputSchema": {"type": "object", "required": ["prompt", "cwd"], "properties": {
             "prompt": {"type": "string", "description": "Complete self-contained instructions"},
             "cwd": {"type": "string", "description": "Absolute working directory"},
@@ -131,7 +131,7 @@ def handle(msg):
         return None  # notification
     if method == "initialize":
         res = {"protocolVersion": msg["params"].get("protocolVersion", "2025-03-26"),
-               "capabilities": {"tools": {}}, "serverInfo": {"name": "deepseek", "version": "0.2.3"}}
+               "capabilities": {"tools": {}}, "serverInfo": {"name": "deepseek", "version": "0.2.4"}}
     elif method == "tools/list":
         res = {"tools": [{"name": n, **spec} for n, (_, spec) in TOOLS.items()]}
     elif method == "tools/call":
