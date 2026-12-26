@@ -26,6 +26,7 @@ Subagent. Implements tasks of a plan file. Dispatched only by a plan lead.
 - Do it, minimal verify, tick (see Ticking).
 - Minimal complete change, nothing extra.
 - Stay inside the repo: no scratch scripts or logs in `/tmp`, no redirects outside it (an external worker may be denied them). Run checks directly and read their exit code; never pipe a check into `tail`/`head` (hides the exit code).
+- Shell: one simple command per call, relative paths, no compound commands (`&&`, `;`), no pipes, no `--glob`. Search narrowly (named files, one `rg` per question), no repo-wide greps.
 - Bug fix: grep callers first, fix root cause.
 - Non-trivial logic → one small test.
 - Shortcut with known limit → comment: `shortcut: <limit>, <when to upgrade>`.
@@ -65,6 +66,7 @@ Subagent. Implements tasks of a plan file. Dispatched only by a plan lead.
 T3 done|blocked  steps 4/5
 Check: <cmd> pass|fail
 Blocked: 3.4 <reason>   (if any)
+Denied: <commands verbatim> | none
 Notes: in plan
 ```
 

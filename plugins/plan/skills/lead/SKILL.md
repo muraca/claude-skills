@@ -44,11 +44,12 @@ Leads exactly one milestone of a plan in plan/. Then stops.
 
 - If user says "delegate to X" and X accepts a Claude model, tag passes 1:1 as Claude model to X (effort: X's default). `[lead]` tasks are never delegated.
 - Task steps touch paths outside the project dir (e.g. `~/...`): give X access to them in its call, narrowest dir; do not list them in your reply.
-- If X accepts a `skills` parameter, load plugin skills through it (e.g. `["plan"]`) and tell the worker in the prompt to follow the plan:impl skill. Never tell it to read a SKILL.md by path. If X cannot load skills, inline the impl skill's content in the prompt instead. `add_dirs` is only for directories the worker must read or edit.
+- If X can load skills, load the plan:impl skill through whatever mechanism it offers and tell the worker to follow it. Never tell it to read a SKILL.md by path. If X cannot load skills, inline the impl skill's content in the prompt instead.
 - Worker prompt also says: `Tick each step in the plan file the moment it is done.`
-- Worker prompt repeats the verification constraint: no full build/test suite in the worker (e.g. `cargo build`/`cargo test`, `mvn verify`/`mvn test` on the whole project, `npm test`); at most a cheap targeted check (e.g. `cargo check -p <crate>`, `mvn -Dtest=<Class> test`, one filtered test), output piped to `tail`. Full build/test and the Gate run once, here, after the task.
-- `allowed_tools` must cover every part of pipelines the worker runs; always include the read-only set `rg`, `grep`, `head`, `tail`, `ls`, `wc`, `cat`, `echo`, `sed`; add `rm`/`mv` only when the task needs them. A command not in `allowed_tools` is denied headless — shell wrappers (`zsh -lc '...'`) included, the inner command is checked and denied. npm, code generators and git write commands run fine if listed; expensive or side-effecting checks (full test suites, codegen that rewrites files) belong to the lead, while cheap targeted ones (e.g. `npm run typecheck`, one filtered test) may run in the worker if allowed.
-- Budget: `max_turns` about 1.5x the task's expected step count (normal task 60-80), `timeout` proportional.
+- Worker prompt repeats the verification constraint: no full build/test suite in the worker (e.g. `cargo build`/`cargo test`, `mvn verify`/`mvn test` on the whole project, `npm test`); at most a cheap targeted check (e.g. `cargo check -p <crate>`, `mvn -Dtest=<Class> test`, one filtered test). Full build/test and the Gate run once, here, after the task.
+- Worker prompt also carries two fixed lines: "Shell rules: one simple command per shell call, relative paths, no compound commands, no pipes, no --glob." and "Reply lists denied commands verbatim, or none."
+- If X takes a command allowlist: cover the task's `Check:` command and every command its steps run (every part of a pipeline); add `rm`/`mv` only when the task needs them. A command not listed may be denied headless, shell wrappers included. Expensive or side-effecting checks (full test suites, codegen that rewrites files) belong to the lead, while cheap targeted ones may run in the worker if allowed.
+- If X accepts a budget (turns, time): about 1.5x the task's expected step count (normal task 60-80), time proportional.
 - Never name a worker here.
 
 ## Verify

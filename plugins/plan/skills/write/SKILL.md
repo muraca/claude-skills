@@ -67,7 +67,7 @@ exit $f
 1. Read the code the change touches → scope (callers, tests, fixtures, config, exports).
 2. Each piece through smallest-change scale: needed? already in codebase? stdlib? installed dep? → one-line `Skip:` in README.
 3. Milestone = one lead session, ends at gate, verifiable result.
-4. Task = one dispatch. Atomic steps, exact paths, one `Check:` per task. `Check:` is a cheap targeted check only (e.g. `cargo check -p <crate>`, `mvn -Dtest=<Class> test`, one filtered test), never the full build/test suite (`cargo build`/`cargo test`, `mvn verify`/`mvn test` on the whole project, `npm test`); the full suite lives only in the milestone Gate.
+4. Task = one dispatch. Atomic steps, exact paths, one `Check:` per task. Steps name the helpers/model functions they touch and where the state they use is populated, not only paths: completeness lives in the plan, not in the lead's dispatch. Task over ~6 steps → split. `Check:` is a cheap targeted check only (e.g. `cargo check -p <crate>`, `mvn -Dtest=<Class> test`, one filtered test), a bare command (no `zsh -lc` wrapper, no env tags) that can be listed in a command allowlist, never the full build/test suite (`cargo build`/`cargo test`, `mvn verify`/`mvn test` on the whole project, `npm test`); the full suite lives only in the milestone Gate.
 5. Model tags, default `[haiku]`:
    - `[sonnet]`/`[opus]`: ask twice — "with more explicit steps does haiku suffice?" and "split so haiku does most?"
    - `why:` under the title: `[sonnet]` → `why: <why haiku fails>`, `[opus]` → `why: <why sonnet fails>`. Can't write it → one tier down.
