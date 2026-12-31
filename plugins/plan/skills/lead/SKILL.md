@@ -43,6 +43,7 @@ Leads exactly one milestone of a plan in plan/. Then stops.
 ## External worker
 
 - If user says "delegate to X" and X accepts a Claude model, tag passes 1:1 as Claude model to X (effort: X's default). `[lead]` tasks are never delegated.
+- Task with no model tag: dispatch as sonnet.
 - Task steps touch paths outside the project dir (e.g. `~/...`): give X access to them in its call, narrowest dir; do not list them in your reply.
 - If X can load skills, load the plan:impl skill through whatever mechanism it offers and tell the worker to follow it. Never tell it to read a SKILL.md by path. If X cannot load skills, inline the impl skill's content in the prompt instead.
 - Worker prompt also says: `Tick each step in the plan file the moment it is done.`
